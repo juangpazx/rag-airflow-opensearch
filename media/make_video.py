@@ -1,74 +1,104 @@
-"""Record the running stack: an Airflow ingest run, then real ask.py answers, as a narrated video.
+"""Record a live Airflow run and a real question, add title cards and a Spanish voice-over.
 
-    docker compose up -d          (and run the ingest_docs DAG once)
-    python media/make_video.py --capture   (asks the real questions, saves media/qa.json)
-    python media/make_video.py [airflow url]
-Writes media/demo.mp4. Needs: playwright (uses installed Edge), edge-tts, ffmpeg.
+    docker compose up -d        # Airflow on :8080, OpenSearch on :9200, docs already ingested once
+    python media/make_video.py
+Writes media/demo.mp4 and media/card_*.png. Needs: playwright (uses installed Edge), edge-tts, ffmpeg.
 """
 import asyncio
 import json
 import subprocess
 import sys
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import edge_tts
 from playwright.sync_api import sync_playwright
 
-AIRFLOW = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "http://127.0.0.1:8080"
-RUN_WATCH = 24.0  # seconds to watch the DAG run
 OUT = Path(__file__).resolve().parent
+ROOT = OUT.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "dags"))
+import ask  # noqa: E402
+import rag_lib  # noqa: E402
+
+AIRFLOW = "http://localhost:8080"
 TMP = OUT / "raw"
 SIZE = {"width": 1600, "height": 900}
-INTRO, RESULTS, END, FADE, TRIM = 5.0, 7.0, 5.0, 0.5, 1.0
+INTRO, RESULTS, END, FADE = 5.0, 8.0, 5.0, 0.5
 VOICE = "es-ES-AlvaroNeural"
+QUESTION = "Se me ha roto un diente un sábado por la tarde, ¿qué hago?"
 
 
-QUESTIONS = ["¿Cuánto cuestan los aparatos para los dientes?", "Si cancelo la cita el mismo día, ¿me cobráis algo?"]
+def api(path, body=None):
+    req = urllib.request.Request(AIRFLOW + "/api/v2" + path, method="POST" if body else "GET",
+                                 data=json.dumps(body).encode() if body else None,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req) as r:
+        return json.load(r)
 
 
-def capture():
-    sys.path[:0] = [str(OUT.parent), str(OUT.parent / "dags")]
-    import ask
-    import rag_lib
-    qa = [{"q": q, "hits": [h["source"] for h in rag_lib.search(q)], "answer": ask.ask(q)} for q in QUESTIONS]
-    (OUT / "qa.json").write_text(json.dumps(qa, ensure_ascii=False, indent=1), "utf-8")
-
-
-def record():
-    QA = json.loads((OUT / "qa.json").read_text("utf-8"))
-    marks = {}
-    term = TMP / "terminal.html"
-    term.write_text((OUT / "terminal.html").read_text("utf-8").replace("__QA__", json.dumps(QA, ensure_ascii=False)), "utf-8")
+def record(demo):
+    """Returns (segments, marks): kept [start, end] ranges and named moments, in recording seconds."""
+    segments, marks = [], {}
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge")
         ctx = browser.new_context(viewport=SIZE, record_video_dir=str(TMP), record_video_size=SIZE, locale="es-ES")
         page = ctx.new_page()
         t0 = time.time()
-        mark = lambda k: marks.__setitem__(k, time.time() - t0)
+        now = lambda: time.time() - t0  # noqa: E731
+
+        # Scene 1: a live run of the ingest DAG.
         page.goto(AIRFLOW + "/dags/ingest_docs")
-        page.wait_for_load_state("networkidle")
-        mark("dag")
-        time.sleep(5)
-        page.get_by_role("button", name="Trigger").first.click()
-        time.sleep(1.2)
-        page.locator("[role=dialog]").get_by_role("button", name="Trigger").click()
-        mark("run")
-        time.sleep(RUN_WATCH)
-        page.screenshot(path=str(OUT / "airflow-run.png"))
-        page.goto(term.as_uri())
-        for i in range(len(QA)):
-            mark(f"ask{i}")
-            page.evaluate(f"step({i})")
-            page.wait_for_function(f"window.done === {i}", timeout=120000)
-            time.sleep(4)
-            page.screenshot(path=str(OUT / f"answer{i}.png"))
-        mark("stop")
+        page.wait_for_timeout(2000)
+        run_id = api("/dags/ingest_docs/dagRuns", {"logical_date": None})["dag_run_id"]
+        page.goto(f"{AIRFLOW}/dags/ingest_docs/runs/{urllib.parse.quote(run_id, safe='')}")
+        page.wait_for_timeout(1500)
+        if page.get_by_role("button", name="Show Graph").count():
+            page.get_by_role("button", name="Show Graph").click()
+            page.wait_for_timeout(800)
+        handle = page.locator("[data-panel-resize-handle-id]").first.bounding_box()
+        if handle:  # widen the graph panel
+            y = handle["y"] + handle["height"] / 2
+            page.mouse.move(handle["x"] + 1, y)
+            page.mouse.down()
+            page.mouse.move(1050, y, steps=15)
+            page.mouse.up()
+            page.wait_for_timeout(400)
+        page.get_by_role("button", name="fit view").click()
+        page.wait_for_timeout(400)
+        start = now()
+        marks["airflow"] = start
+        # Keep three moments of the run, not the whole wait: the start, the mapped tasks running in parallel, the end.
+        quoted = urllib.parse.quote(run_id, safe="")
+        mapped = None
+        while api(f"/dags/ingest_docs/dagRuns/{quoted}")["state"] not in ("success", "failed"):
+            if mapped is None:
+                tis = api(f"/dags/ingest_docs/dagRuns/{quoted}/taskInstances")["task_instances"]
+                if sum(t["task_id"] == "index_file" and t["state"] == "running" for t in tis) >= 4:
+                    mapped = now()
+            time.sleep(0.5)
+        done = now()
+        time.sleep(3)
+        mapped = mapped or start + 5
+        segments += [(start, min(start + 4, mapped)), (mapped, min(mapped + 7, done)), (done - 0.5, now())]
+
+        # Scene 2: a real question, answered from the indexed documents.
+        page.goto((OUT / "ask.html").as_uri())
+        page.wait_for_load_state("load")
+        page.wait_for_timeout(500)
+        start = now()
+        m = page.evaluate("play", demo)
+        marks.update({k: start + v / 1000 for k, v in m.items()})
+        time.sleep(8)
+        segments.append((start, now()))
+
         video = page.video
         ctx.close()
         Path(video.path()).replace(TMP / "tour.webm")
         browser.close()
-    return marks
+    return segments, marks
 
 
 def cards():
@@ -92,23 +122,36 @@ def duration(path):
     return float(out.stdout)
 
 
-def compose(rec_len):
+def compose(segments):
+    """intro card -> kept recording ranges -> results card -> end card, 0.5 s crossfades, 1080p."""
     v = "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p,setsar=1"
+    rec_len = sum(e - s for s, e in segments)
+    cuts = "".join(f"[1:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS[c{i}];" for i, (s, e) in enumerate(segments))
+    joined = "".join(f"[c{i}]" for i in range(len(segments)))
     a = INTRO - FADE
     b = a + rec_len - FADE
     c = b + RESULTS - FADE
     run("-loop", "1", "-t", str(INTRO), "-i", OUT / "card_intro.png",
-        "-ss", str(TRIM), "-i", TMP / "tour.webm",
+        "-i", TMP / "tour.webm",
         "-loop", "1", "-t", str(RESULTS), "-i", OUT / "card_results.png",
         "-loop", "1", "-t", str(END), "-i", OUT / "card_end.png",
         "-filter_complex",
-        f"[0]{v}[i];[1]{v},tpad=stop_mode=clone:stop_duration=5,trim=duration={rec_len},setpts=PTS-STARTPTS[r];"
-        f"[2]{v}[s];[3]{v}[e];"
+        f"{cuts}{joined}concat=n={len(segments)}:v=1:a=0,{v}[r];[0]{v}[i];[2]{v}[s];[3]{v}[e];"
         f"[i][r]xfade=transition=fade:duration={FADE}:offset={a}[x1];"
         f"[x1][s]xfade=transition=fade:duration={FADE}:offset={b}[x2];"
         f"[x2][e]xfade=transition=fade:duration={FADE}:offset={c}[out]",
         "-map", "[out]", "-c:v", "libx264", "-crf", "22", "-preset", "slow", TMP / "silent.mp4")
-    return a, b, c
+
+    def at(t):
+        """Recording time -> time in the final video."""
+        pos = a
+        for s, e in segments:
+            if t <= e:
+                return pos + max(0.0, t - s)
+            pos += e - s
+        return pos
+
+    return a, b, c, at
 
 
 async def narrate(lines, video, out):
@@ -120,7 +163,7 @@ async def narrate(lines, video, out):
         if speed > 1.25:
             print(f"line {i} too long ({speed:.2f}x): shorten it")
         inputs += ["-i", str(clip)]
-        filters.append(f"[{i + 1}]atempo={min(speed, 2.0):.3f},adelay={int(start * 1000)}:all=1[a{i}]")
+        filters.append(f"[{i + 1}]atempo={speed:.3f},adelay={int(start * 1000)}:all=1[a{i}]")
     mix = "".join(f"[a{i}]" for i in range(len(lines)))
     filters.append(f"{mix}amix=inputs={len(lines)}:normalize=0,apad[aud]")
     wav = TMP / "voice.wav"
@@ -132,24 +175,28 @@ async def narrate(lines, video, out):
 
 def main():
     TMP.mkdir(exist_ok=True)
-    m = record()
+    demo = {
+        "question": QUESTION,
+        "sources": [h["source"] for h in rag_lib.search(QUESTION)],
+        "answer": ask.ask(QUESTION),
+    }
+    (TMP / "ask_demo.json").write_text(json.dumps(demo, ensure_ascii=False, indent=1), encoding="utf-8")
+    segments, m = record(demo)
     cards()
-    rec_len = m["stop"] - TRIM
-    a, b, c = compose(rec_len)
-    at = lambda k: a + m[k] - TRIM
+    a, b, c, at = compose(segments)
+    mid = (at(m["airflow"]) + at(m["search"])) / 2
     lines = [
-        (0.3, a, "Un chatbot que responde con los documentos de la empresa, y dice de dónde sale cada dato."),
-        (at("dag") + 0.2, at("run") - 0.2, "Airflow carga los documentos de la clínica cada día."),
-        (at("run") + 0.3, at("run") + RUN_WATCH / 2, "Prepara OpenSearch, y luego indexa cada documento en paralelo."),
-        (at("run") + RUN_WATCH / 2 + 0.2, at("ask0") - 0.2, "Cada trozo de texto se guarda con su vector, calculado dentro de OpenSearch."),
-        (at("ask0") + 0.3, at("ask1") - 0.3, "Un paciente pregunta por los aparatos. El documento dice brackets, y aun así lo encuentra."),
-        (at("ask1") + 0.3, b, "Claude solo usa lo que ha encontrado, y cita la fuente de cada dato."),
-        (b + 0.4, c, "Con treinta preguntas: la búsqueda híbrida acierta a la primera el ochenta por ciento."),
+        (0.3, a, "Este sistema responde con los documentos de una clínica."),
+        (at(m["airflow"]) + 0.2, mid - 0.2, "Cada día, Airflow ingesta los documentos."),
+        (mid, at(m["search"]) - 0.2, "Indexa cada fichero en paralelo, y OpenSearch calcula los embeddings."),
+        (at(m["search"]) + 0.1, at(m["answer"]) - 0.1, "Busca por palabras y por significado."),
+        (at(m["answer"]) + 0.1, b, "Claude responde solo con esos documentos, y cita la fuente de cada dato."),
+        (b + 0.4, c, "Con treinta preguntas, la búsqueda híbrida acierta a la primera el ochenta por ciento."),
         (c + 0.4, c + END - 0.3, "El código, el DAG y la evaluación, en GitHub."),
     ]
     asyncio.run(narrate(lines, TMP / "silent.mp4", OUT / "demo.mp4"))
-    print("ok", round(duration(OUT / "demo.mp4"), 1), "s", {k: round(v, 1) for k, v in m.items()})
+    print("ok", round(duration(OUT / "demo.mp4"), 1), "s")
 
 
 if __name__ == "__main__":
-    capture() if "--capture" in sys.argv else main()
+    main()

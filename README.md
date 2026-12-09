@@ -10,7 +10,7 @@ Ejemplo incluido: una clínica dental con 11 documentos de horarios, precios, se
 
 [![Demo](img/demo.gif)](media/demo.mp4)
 
-**[Vídeo de 1 minuto con voz](media/demo.mp4)**
+**[Vídeo de 48 segundos con voz](media/demo.mp4)**
 
 ## Resultados de la evaluación
 

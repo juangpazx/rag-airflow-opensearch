@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>ask</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 900px; background: #f3f5f9; font-family: "Segoe UI", system-ui, sans-serif; color: #1b2433;
+         padding: 48px 90px; }
+  .label { font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6a7890; margin-bottom: 12px; }
+  .q { background: #fff; border: 2px solid #d5dce8; border-radius: 16px; padding: 22px 28px; font-size: 30px; min-height: 84px; }
+  .q.typing::after { content: "|"; color: #4fb0ff; }
+  .step { margin-top: 30px; opacity: 0; transition: opacity .4s; }
+  .step.on { opacity: 1; }
+  .chips { display: flex; gap: 14px; flex-wrap: wrap; }
+  .chip { background: #e3efff; color: #1360b8; border-radius: 10px; padding: 10px 16px; font-size: 21px; font-weight: 600;
+          opacity: 0; transform: translateY(8px); transition: all .35s; }
+  .chip.on { opacity: 1; transform: none; }
+  .chip i { font-style: normal; color: #6a7890; font-weight: 400; margin-right: 6px; }
+  .a { background: #fff; border-radius: 16px; padding: 24px 30px; font-size: 22px; line-height: 1.5; box-shadow: 0 4px 18px rgba(20,40,80,.08); }
+  .a p { margin: 0 0 10px; }
+  .src { background: #e3efff; color: #1360b8; border-radius: 6px; padding: 1px 7px; font-size: 18px; font-weight: 600; }
+</style></head><body>
+<div class="label">Pregunta del paciente</div>
+<div class="q" id="q"></div>
+<div class="step" id="s1"><div class="label">Búsqueda híbrida en OpenSearch · palabras clave + significado</div><div class="chips" id="chips"></div></div>
+<div class="step" id="s2"><div class="label">Respuesta de Claude · solo con esos documentos</div><div class="a" id="a"></div></div>
+<script>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[([\w.-]+\.md)\]/g, '<span class="src">$1</span>');
+
+// Called by media/make_video.py with real output of rag_lib.search() and ask.ask().
+async function play({question, sources, answer}) {
+  const t0 = performance.now(), marks = {};
+  const q = document.getElementById("q");
+  q.classList.add("typing");
+  for (const ch of question) { q.textContent += ch; await sleep(32); }
+  q.classList.remove("typing");
+  await sleep(500);
+  marks.search = performance.now() - t0;
+  document.getElementById("s1").classList.add("on");
+  const chips = document.getElementById("chips");
+  sources.forEach((s, i) => chips.insertAdjacentHTML("beforeend", `<span class="chip"><i>${i + 1}</i>${esc(s)}</span>`));
+  for (const c of chips.children) { await sleep(450); c.classList.add("on"); }
+  await sleep(1200);
+  marks.answer = performance.now() - t0;
+  document.getElementById("s2").classList.add("on");
+  const a = document.getElementById("a");
+  const lines = answer.split("\n").filter(l => l.trim());
+  const words = lines.map(l => l.split(" "));
+  for (let i = 0; i < lines.length; i++) {
+    const p = document.createElement("p"); a.appendChild(p);
+    for (let j = 1; j <= words[i].length; j++) { p.innerHTML = fmt(words[i].slice(0, j).join(" ")); await sleep(28); }
+  }
+  marks.done = performance.now() - t0;
+  return marks;
+}
+</script>
+</body></html>

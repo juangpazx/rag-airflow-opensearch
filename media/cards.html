@@ -2,37 +2,51 @@
 <html lang="es"><head><meta charset="utf-8"><title>cards</title>
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1600px; height: 900px; background: #0f1b2d; color: #f2f6fb; font-family: "Segoe UI", system-ui, sans-serif;
+  body { width: 1600px; height: 900px; background: #101d33; color: #f4f6fb; font-family: "Segoe UI", system-ui, sans-serif;
          display: flex; flex-direction: column; justify-content: center; padding: 0 120px; }
   section { display: none; }
   section.on { display: block; }
-  .kick { color: #5ec8f2; font-size: 26px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-  h1 { font-size: 88px; line-height: 1.05; margin: 18px 0 26px; font-weight: 800; }
-  p { font-size: 34px; color: #c4d2e4; line-height: 1.4; max-width: 1250px; }
-  ul { list-style: none; padding: 0; margin-top: 34px; display: grid; gap: 20px; }
-  li { font-size: 32px; background: #1b2c45; border-radius: 18px; padding: 20px 30px; }
-  li b { color: #5ec8f2; }
-  .url { display: inline-block; margin-top: 34px; background: #5ec8f2; color: #0f1b2d; font-weight: 800; font-size: 36px;
+  .kick { color: #4fb0ff; font-size: 26px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  h1 { font-size: 84px; line-height: 1.05; margin: 18px 0 26px; font-weight: 800; }
+  p { font-size: 34px; color: #c3cde0; line-height: 1.4; max-width: 1250px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 40px; }
+  .card { background: #1b2d4d; border-radius: 22px; padding: 34px 38px; }
+  .card h2 { font-size: 28px; color: #c3cde0; font-weight: 600; margin-bottom: 22px; }
+  .row { display: grid; grid-template-columns: 190px 1fr 110px; align-items: center; gap: 18px; margin: 16px 0; font-size: 26px; }
+  .track { height: 34px; border-radius: 8px; background: #263c63; }
+  .bar { height: 34px; border-radius: 8px; background: #7d8aa6; }
+  .bar.h { background: #4fb0ff; }
+  .v { font-weight: 800; font-size: 34px; text-align: right; }
+  .note { margin-top: 36px; font-size: 28px; color: #c3cde0; }
+  .note b { color: #4fb0ff; }
+  .url { display: inline-block; margin-top: 34px; background: #4fb0ff; color: #101d33; font-weight: 800; font-size: 36px;
          padding: 18px 34px; border-radius: 16px; }
 </style></head><body>
 <section id="intro">
-  <div class="kick">RAG con Airflow, OpenSearch y Claude</div>
-  <h1>Preguntas a los documentos<br>de la empresa, con fuentes.</h1>
-  <p>Airflow carga los documentos cada día, OpenSearch los busca por palabras y por significado, y Claude responde citando de dónde sale cada dato.</p>
+  <div class="kick">RAG con Airflow y OpenSearch</div>
+  <h1>Los documentos entran.<br>Las respuestas salen citadas.</h1>
+  <p>Airflow indexa los documentos de una clínica. OpenSearch busca. Claude responde solo con lo que encuentra.</p>
 </section>
 <section id="results">
-  <div class="kick">Medido con 30 preguntas de pacientes</div>
-  <p style="margin-top:18px">El documento correcto sale el primero:</p>
-  <ul>
-    <li><b>Palabras clave (BM25):</b> 63%</li>
-    <li><b>Significado (vectores):</b> 73%</li>
-    <li><b>Híbrida, las dos juntas:</b> 80%. Y está entre los 3 que lee Claude el 93% de las veces.</li>
-  </ul>
+  <div class="kick">Medido con 30 preguntas etiquetadas</div>
+  <div class="grid">
+    <div class="card"><h2>Documento correcto en 1.ª posición</h2>
+      <div class="row"><span>Palabras clave</span><div class="track"><div class="bar" style="width:63%"></div></div><span class="v">63%</span></div>
+      <div class="row"><span>Vectores</span><div class="track"><div class="bar" style="width:73%"></div></div><span class="v">73%</span></div>
+      <div class="row"><span>Híbrida</span><div class="track"><div class="bar h" style="width:80%"></div></div><span class="v">80%</span></div>
+    </div>
+    <div class="card"><h2>Documento correcto entre los 3 primeros</h2>
+      <div class="row"><span>Palabras clave</span><div class="track"><div class="bar" style="width:87%"></div></div><span class="v">87%</span></div>
+      <div class="row"><span>Vectores</span><div class="track"><div class="bar" style="width:90%"></div></div><span class="v">90%</span></div>
+      <div class="row"><span>Híbrida</span><div class="track"><div class="bar h" style="width:93%"></div></div><span class="v">93%</span></div>
+    </div>
+  </div>
+  <p class="note">Búsqueda <b>híbrida</b>: palabras clave y significado juntos, normalizados dentro de OpenSearch.</p>
 </section>
 <section id="end">
   <div class="kick">Código abierto</div>
-  <h1>Míralo en GitHub</h1>
-  <p>Airflow 3 · OpenSearch 2.19 con embeddings dentro · Claude · Docker Compose · evals</p>
+  <h1>Míralo por dentro</h1>
+  <p>Airflow 3 · OpenSearch 2.19 · búsqueda híbrida · Claude · evaluación de recuperación</p>
   <div class="url">github.com/juangpazx/rag-airflow-opensearch</div>
 </section>
 <script>document.getElementById(location.hash.slice(1) || 'intro').classList.add('on')</script>
