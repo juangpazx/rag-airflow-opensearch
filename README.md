@@ -8,7 +8,9 @@ Ejemplo incluido: una clínica dental con 11 documentos de horarios, precios, se
 - **Claude** responde solo con lo que encuentra y cita la fuente.
 - **Evaluación** con 30 preguntas que mide qué tipo de búsqueda funciona mejor.
 
-![Demo](img/demo.gif)
+[![Demo](img/demo.gif)](media/demo.mp4)
+
+**[Vídeo de 1 minuto con voz](media/demo.mp4)**
 
 ## Resultados de la evaluación
 

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>cards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 900px; background: #0f1b2d; color: #f2f6fb; font-family: "Segoe UI", system-ui, sans-serif;
+         display: flex; flex-direction: column; justify-content: center; padding: 0 120px; }
+  section { display: none; }
+  section.on { display: block; }
+  .kick { color: #5ec8f2; font-size: 26px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  h1 { font-size: 88px; line-height: 1.05; margin: 18px 0 26px; font-weight: 800; }
+  p { font-size: 34px; color: #c4d2e4; line-height: 1.4; max-width: 1250px; }
+  ul { list-style: none; padding: 0; margin-top: 34px; display: grid; gap: 20px; }
+  li { font-size: 32px; background: #1b2c45; border-radius: 18px; padding: 20px 30px; }
+  li b { color: #5ec8f2; }
+  .url { display: inline-block; margin-top: 34px; background: #5ec8f2; color: #0f1b2d; font-weight: 800; font-size: 36px;
+         padding: 18px 34px; border-radius: 16px; }
+</style></head><body>
+<section id="intro">
+  <div class="kick">RAG con Airflow, OpenSearch y Claude</div>
+  <h1>Preguntas a los documentos<br>de la empresa, con fuentes.</h1>
+  <p>Airflow carga los documentos cada día, OpenSearch los busca por palabras y por significado, y Claude responde citando de dónde sale cada dato.</p>
+</section>
+<section id="results">
+  <div class="kick">Medido con 30 preguntas de pacientes</div>
+  <p style="margin-top:18px">El documento correcto sale el primero:</p>
+  <ul>
+    <li><b>Palabras clave (BM25):</b> 63%</li>
+    <li><b>Significado (vectores):</b> 73%</li>
+    <li><b>Híbrida, las dos juntas:</b> 80%. Y está entre los 3 que lee Claude el 93% de las veces.</li>
+  </ul>
+</section>
+<section id="end">
+  <div class="kick">Código abierto</div>
+  <h1>Míralo en GitHub</h1>
+  <p>Airflow 3 · OpenSearch 2.19 con embeddings dentro · Claude · Docker Compose · evals</p>
+  <div class="url">github.com/juangpazx/rag-airflow-opensearch</div>
+</section>
+<script>document.getElementById(location.hash.slice(1) || 'intro').classList.add('on')</script>
+</body></html>

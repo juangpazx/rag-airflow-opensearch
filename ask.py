@@ -10,7 +10,7 @@ SYSTEM = (
     "Answer only with the information in the provided documents. "
     "Cite the source file in brackets for each fact. "
     "If the documents do not contain the answer, say so. "
-    "Answer in the language of the question."
+    "Answer in the language of the question, as plain text without XML tags."
 )
 
 

@@ -1,0 +1,24 @@
+[
+ {
+  "q": "¿Cuánto cuestan los aparatos para los dientes?",
+  "hits": [
+   "ortodoncia.md",
+   "horarios-y-precios.md",
+   "odontopediatria.md",
+   "urgencias.md"
+  ],
+  "answer": "La ortodoncia cuesta desde 2.500 euros [ortodoncia.md]. La clínica ofrece brackets metálicos, brackets estéticos e Invisalign [ortodoncia.md]. Los documentos no indican un precio distinto para cada tipo de aparato; solo dan esa cifra mínima.\n\nOtros datos útiles:\n- El tratamiento dura entre 12 y 24 meses, según el caso [ortodoncia.md].\n- Durante el tratamiento hay una revisión cada 6 semanas [ortodoncia.md].\n- Al terminar se coloca un retenedor para que los dientes no se muevan [ortodoncia.md].",
+  "s": 3.3
+ },
+ {
+  "q": "Si cancelo la cita el mismo día, ¿me cobráis algo?",
+  "hits": [
+   "politica-cancelaciones.md",
+   "urgencias.md",
+   "cuidados-tras-extraccion.md",
+   "primera-visita.md"
+  ],
+  "answer": "Sí. Si cancelas el mismo día, será casi siempre con menos de 24 horas de antelación, así que se cobra el 50% de la consulta [politica-cancelaciones.md]. La cancelación solo es gratuita si avisas hasta 24 horas antes [politica-cancelaciones.md].\n\nSi no cancelas y no te presentas, se cobra la consulta completa [politica-cancelaciones.md]. Por eso conviene avisar aunque sea tarde.\n\nPara cancelar, escribe por WhatsApp o llama a recepción [politica-cancelaciones.md].\n\nSi se trata de tu primera visita, esa consulta es gratuita [primera-visita.md]. Los documentos no aclaran si en ese caso se cobra algo por cancelar el mismo día.",
+  "s": 2.8
+ }
+]
