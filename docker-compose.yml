@@ -1,0 +1,25 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true        # local demo only
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+
+  airflow:
+    image: apache/airflow:3.0.2
+    command: standalone
+    environment:
+      - OPENSEARCH_HOST=opensearch
+      - _PIP_ADDITIONAL_REQUIREMENTS=opensearch-py
+      - AIRFLOW__CORE__LOAD_EXAMPLES=false
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./docs:/opt/airflow/docs
+    ports:
+      - "8080:8080"
+    depends_on:
+      - opensearch
