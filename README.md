@@ -3,6 +3,22 @@
 Chatbot que responde preguntas usando los documentos de una empresa.
 Ejemplo incluido: una clínica dental con horarios, precios y política de cancelaciones.
 
+![Demo](img/demo.gif)
+
+## Capturas
+
+**El DAG en Airflow**: tres tareas, y `index_file` se ejecuta una vez por documento, en paralelo.
+
+![Grafo del DAG](img/03-graph.png)
+
+**Ejecuciones**: dos ejecuciones correctas y ningún fallo.
+
+![Ejecuciones](img/02-runs.png)
+
+**Búsqueda en OpenSearch**: cada pregunta encuentra el documento correcto.
+
+![Búsqueda](img/04-search.png)
+
 ## Cómo funciona
 
 ```
@@ -25,7 +41,7 @@ docker compose up -d
 pip install -r requirements.txt
 ```
 
-- Airflow: http://localhost:8080. El usuario y la contraseña salen en `docker compose logs airflow`.
+- Airflow: http://localhost:8080. En local entra sin login.
 - Activa el DAG `ingest_docs` y lánzalo.
 - Pregunta:
 

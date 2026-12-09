@@ -17,6 +17,7 @@ services:
       - PYTHONPATH=/opt/airflow/dags
       - _PIP_ADDITIONAL_REQUIREMENTS=opensearch-py
       - AIRFLOW__CORE__LOAD_EXAMPLES=false
+      - AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS=true   # local demo only: no login
     volumes:
       - ./dags:/opt/airflow/dags
       - ./docs:/opt/airflow/docs
