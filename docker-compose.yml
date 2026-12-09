@@ -14,6 +14,7 @@ services:
     command: standalone
     environment:
       - OPENSEARCH_HOST=opensearch
+      - PYTHONPATH=/opt/airflow/dags
       - _PIP_ADDITIONAL_REQUIREMENTS=opensearch-py
       - AIRFLOW__CORE__LOAD_EXAMPLES=false
     volumes:
