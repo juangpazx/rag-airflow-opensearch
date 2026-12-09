@@ -16,7 +16,7 @@ import edge_tts
 from playwright.sync_api import sync_playwright
 
 AIRFLOW = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "http://127.0.0.1:8080"
-RUN_WATCH = 20.0  # seconds to watch the DAG run
+RUN_WATCH = 24.0  # seconds to watch the DAG run
 OUT = Path(__file__).resolve().parent
 TMP = OUT / "raw"
 SIZE = {"width": 1600, "height": 900}
