@@ -88,6 +88,7 @@ Tests: `python test_rag_lib.py`
 - **DAG**: el flujo de trabajo. Aquí `ingest_docs`, con 4 tareas.
 - **Dynamic task mapping**: `index_file.expand(...)` crea una tarea por archivo y las ejecuta en paralelo.
 - **Retries**: si una tarea falla, Airflow la reintenta 2 veces con 1 minuto de espera.
+- **Postgres** como base de datos de Airflow. Con SQLite, la que trae por defecto, las 11 tareas en paralelo se bloquean (`database is locked`).
 - **execution_timeout**: `setup` tiene 20 minutos como máximo, porque descarga el modelo.
 - **Schedule**: `@daily`. `catchup=False` evita ejecutar todos los días pasados.
 - **XCom**: así pasa la lista de archivos de una tarea a otra.

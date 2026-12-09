@@ -11,6 +11,19 @@ services:
     ports:
       - "9200:9200"
 
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow                  # local demo only
+      - POSTGRES_DB=airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+
   airflow:
     image: apache/airflow:3.0.2
     command: standalone
@@ -19,6 +32,9 @@ services:
       - PYTHONPATH=/opt/airflow/dags
       - _PIP_ADDITIONAL_REQUIREMENTS=opensearch-py
       - AIRFLOW__CORE__LOAD_EXAMPLES=false
+      # Postgres, not the default SQLite: SQLite locks when the 11 mapped tasks write at once.
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
       - AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS=true   # local demo only: no login
     volumes:
       - ./dags:/opt/airflow/dags
@@ -26,7 +42,11 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - opensearch
+      opensearch:
+        condition: service_started
+      postgres:
+        condition: service_healthy
 
 volumes:
   opensearch-data:
+  postgres-data:
