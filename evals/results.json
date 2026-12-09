@@ -1,0 +1,202 @@
+{
+  "results": {
+    "bm25": {
+      "hit@1": 0.633,
+      "recall@3": 0.867,
+      "MRR": 0.739
+    },
+    "vector": {
+      "hit@1": 0.733,
+      "recall@3": 0.9,
+      "MRR": 0.817
+    },
+    "hybrid": {
+      "hit@1": 0.8,
+      "recall@3": 0.933,
+      "MRR": 0.85
+    }
+  },
+  "misses": {
+    "bm25": [
+      {
+        "question": "¿A qué hora cerráis entre semana?",
+        "expected": "horarios-y-precios.md",
+        "got": [
+          "urgencias.md"
+        ]
+      },
+      {
+        "question": "¿Cuánto cuesta blanquear los dientes?",
+        "expected": "horarios-y-precios.md",
+        "got": [
+          "ortodoncia.md"
+        ]
+      },
+      {
+        "question": "Me duele muchísimo una muela un domingo, ¿qué hago?",
+        "expected": "urgencias.md",
+        "got": [
+          "implantes.md"
+        ]
+      },
+      {
+        "question": "¿Cuánto tiempo tendré que llevar aparatos?",
+        "expected": "ortodoncia.md",
+        "got": [
+          "odontopediatria.md"
+        ]
+      },
+      {
+        "question": "¿Puedo pagar a plazos?",
+        "expected": "financiacion-y-pagos.md",
+        "got": [
+          "horarios-y-precios.md"
+        ]
+      },
+      {
+        "question": "Tengo una póliza privada, ¿me la cubrís?",
+        "expected": "seguros.md",
+        "got": [
+          "horarios-y-precios.md"
+        ]
+      },
+      {
+        "question": "¿Atendéis a críos pequeños?",
+        "expected": "odontopediatria.md",
+        "got": [
+          "horarios-y-precios.md"
+        ]
+      },
+      {
+        "question": "Me acaban de sacar una muela, ¿puedo enjuagarme?",
+        "expected": "cuidados-tras-extraccion.md",
+        "got": [
+          "implantes.md"
+        ]
+      },
+      {
+        "question": "¿Dónde puedo aparcar el coche?",
+        "expected": "ubicacion-y-acceso.md",
+        "got": [
+          "ortodoncia.md"
+        ]
+      },
+      {
+        "question": "¿Está adaptada para personas con movilidad reducida?",
+        "expected": "ubicacion-y-acceso.md",
+        "got": [
+          "seguros.md"
+        ]
+      },
+      {
+        "question": "¿Qué tengo que llevar la primera vez?",
+        "expected": "primera-visita.md",
+        "got": [
+          "odontopediatria.md"
+        ]
+      }
+    ],
+    "vector": [
+      {
+        "question": "¿Abrís los sábados?",
+        "expected": "horarios-y-precios.md",
+        "got": [
+          "urgencias.md"
+        ]
+      },
+      {
+        "question": "¿A qué hora cerráis entre semana?",
+        "expected": "horarios-y-precios.md",
+        "got": [
+          "politica-cancelaciones.md"
+        ]
+      },
+      {
+        "question": "Tengo la cara inflamada y fiebre",
+        "expected": "urgencias.md",
+        "got": [
+          "cuidados-tras-extraccion.md"
+        ]
+      },
+      {
+        "question": "¿Cuánto tiempo tendré que llevar aparatos?",
+        "expected": "ortodoncia.md",
+        "got": [
+          "implantes.md"
+        ]
+      },
+      {
+        "question": "¿Hacéis Invisalign?",
+        "expected": "ortodoncia.md",
+        "got": [
+          "seguros.md"
+        ]
+      },
+      {
+        "question": "¿Puedo pagar a plazos?",
+        "expected": "financiacion-y-pagos.md",
+        "got": [
+          "politica-cancelaciones.md"
+        ]
+      },
+      {
+        "question": "Tengo una póliza privada, ¿me la cubrís?",
+        "expected": "seguros.md",
+        "got": [
+          "primera-visita.md"
+        ]
+      },
+      {
+        "question": "¿A qué edad llevo a mi hijo al dentista por primera vez?",
+        "expected": "odontopediatria.md",
+        "got": [
+          "horarios-y-precios.md"
+        ]
+      }
+    ],
+    "hybrid": [
+      {
+        "question": "¿Abrís los sábados?",
+        "expected": "horarios-y-precios.md",
+        "got": [
+          "urgencias.md"
+        ]
+      },
+      {
+        "question": "¿A qué hora cerráis entre semana?",
+        "expected": "horarios-y-precios.md",
+        "got": [
+          "politica-cancelaciones.md"
+        ]
+      },
+      {
+        "question": "¿Cuánto tiempo tendré que llevar aparatos?",
+        "expected": "ortodoncia.md",
+        "got": [
+          "implantes.md"
+        ]
+      },
+      {
+        "question": "¿Hacéis Invisalign?",
+        "expected": "ortodoncia.md",
+        "got": [
+          "seguros.md"
+        ]
+      },
+      {
+        "question": "¿Puedo pagar a plazos?",
+        "expected": "financiacion-y-pagos.md",
+        "got": [
+          "politica-cancelaciones.md"
+        ]
+      },
+      {
+        "question": "Tengo una póliza privada, ¿me la cubrís?",
+        "expected": "seguros.md",
+        "got": [
+          "primera-visita.md"
+        ]
+      }
+    ]
+  }
+}

@@ -5,7 +5,9 @@ services:
       - discovery.type=single-node
       - DISABLE_SECURITY_PLUGIN=true        # local demo only
       - DISABLE_INSTALL_DEMO_CONFIG=true
-      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
     ports:
       - "9200:9200"
 
@@ -25,3 +27,6 @@ services:
       - "8080:8080"
     depends_on:
       - opensearch
+
+volumes:
+  opensearch-data:
